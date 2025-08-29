@@ -102,12 +102,11 @@ Set mCategory = eCategoryType.Quote
 GetCategory() returns Quote enum value
 ```
 
-**Key Constants** (with special Xojo formatting):
+**Key Constants**:
 
 ```xojo
-// Special characters must be hex-encoded in Xojo constants
-kOptionSeparator = "\x3D"  // Represents "="
-kCategoryOptionDescription = "  --category\x3Dquote|joke|fact        Filter content by category"
+kOptionSeparator = "="
+kCategoryOptionDescription = "  --category=quote|joke|fact        Filter content by category"
 ```
 
 **Validation Logic**:
@@ -317,6 +316,7 @@ Found 2 results:
 - All CRUD operations use prepared statements for security
 - Proper error handling and resource cleanup
 - Transaction safety for data consistency
+- **Flexible Database Location**: Automatic fallback system for deployment flexibility
 
 ## 🗄️ Database Design & Content Strategy
 
@@ -392,53 +392,62 @@ INSERT INTO content (category, text, source, quality_rating) VALUES
 
 ### 
 
-### Challenge 1: Database Path Management
+### Database Location Strategy
 
-**Problem**: Xojo rebuilds destroy app folder contents
+**Flexible Path Resolution**: The application automatically searches for the database in multiple locations:
 
-```
-Build Process:
-InspireCLI/ folder gets completely recreated
-     ↓
-Any files inside are lost
-     ↓
-Database needs to be outside app folder
-```
+1. **Primary Location**: Parent directory of executable (development environment)
+   ```
+   Project/
+   ├── content.db                    ← Found here first
+   └── InspireCLI/
+       └── InspireCLI               ← Executable location
+   ```
 
-**Solution**: Use parent folder path
+2. **Fallback Location**: Same directory as executable (deployment scenario)
+   ```
+   DeploymentFolder/
+   ├── InspireCLI                   ← Executable
+   ├── content.db                   ← Found here if not in parent
+   └── InspireCLI Libs/             ← Runtime libraries
+   ```
+
+**Implementation**: The `GetDatabaseFile()` method in ContentManager checks parent folder first, then falls back to executable directory, ensuring the app works in both development and deployed environments.
+
+**Code Implementation**:
 
 ```xojo
 Private Function GetDatabaseFile() As FolderItem
   Var appFolder As FolderItem = App.ExecutableFile.Parent
-  Var parentFolder As FolderItem = appFolder.Parent  // Key insight!
-  Return parentFolder.Child(kContentDatabaseName)
+  
+  // First try parent folder (development environment)
+  Var parentFolder As FolderItem = appFolder.Parent
+  Var databaseFile As FolderItem = parentFolder.Child(kContentDatabaseName)
+  
+  If databaseFile <> Nil And databaseFile.Exists Then
+    Return databaseFile
+  End If
+  
+  // Fallback: try next to executable (deployment)
+  databaseFile = appFolder.Child(kContentDatabaseName)
+  Return databaseFile
 End Function
 ```
 
-### Challenge 2: SQL Parameter Binding
+### Cross-Platform File Handling
 
-**Problem**: Empty string parameters caused SQL errors
-
-```xojo
-// This FAILED for empty category:
-Var result As RowSet = mDatabase.SelectSQL(sql, category)
-
-// This WORKED:
-If category = "" Then
-  result = mDatabase.SelectSQL(sql)           // No parameters
-Else
-  result = mDatabase.SelectSQL(sql, category) // With parameter
-End If
-```
-
-### Challenge 3: Cross-Platform Compatibility
-
-**Solution**: Use Xojo's built-in cross-platform file handling
+**Approach**: InspireCLI uses Xojo's built-in cross-platform file system APIs to ensure consistent behavior across operating systems:
 
 ```xojo
-// Works on macOS, Windows, Linux
+// Automatic path resolution works on macOS, Windows, Linux
 Var configFolder As FolderItem = SpecialFolder.UserHome.Child(".inspirecli")
+Var databaseFile As FolderItem = parentFolder.Child("content.db")
 ```
+
+**Benefits**:
+- No platform-specific path separators needed
+- Handles different file system conventions automatically  
+- Consistent user data location across platforms
 
 ## 🔄 Development Workflow
 
@@ -542,7 +551,7 @@ SELECT text FROM content ORDER BY RANDOM() LIMIT 1;
 ### Xojo Development
 
 - **Console Applications**: How to build CLI tools with Xojo
-- **String Constants**: Proper formatting with hex encoding
+- **String Constants**: Proper formatting and usage
 - **File Paths**: Cross-platform file system handling
 - **Database Integration**: SQLite operations in Xojo
 
