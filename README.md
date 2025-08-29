@@ -29,7 +29,7 @@ Here's some random inspiration:
 ### Step 2: Explore Categories
 ```bash
 # Get a motivational quote
-./InspireCLI --category=quote
+./InspireCLI/InspireCLI --category=quote
 ```
 **Output Example:**
 ```
@@ -39,7 +39,7 @@ Here's an inspiring quote:
 
 ```bash
 # Brighten your day with a joke  
-./InspireCLI --category=joke
+./InspireCLI/InspireCLI --category=joke
 ```
 **Output Example:**
 ```
@@ -49,7 +49,7 @@ Why don't scientists trust atoms? Because they make up everything!
 
 ```bash
 # Learn something fascinating
-./InspireCLI --category=fact
+./InspireCLI/InspireCLI --category=fact
 ```
 **Output Example:**
 ```
@@ -60,7 +60,7 @@ Your brain uses around 20% of your body's energy despite being only 2% of your b
 ### Step 3: Save Your Favorites
 ```bash
 # Save content you love
-./InspireCLI --save
+./InspireCLI/InspireCLI --save
 ```
 **Interactive Example:**
 ```
@@ -73,7 +73,7 @@ Would you like to save this to your favorites? (y/N): y
 
 ```bash
 # View your saved favorites anytime
-./InspireCLI --favorites
+./InspireCLI/InspireCLI --favorites
 ```
 **Output Example:**
 ```
@@ -86,7 +86,7 @@ Your Saved Favorites:
 
 ```bash
 # Add your own inspirational content
-./InspireCLI --add
+./InspireCLI/InspireCLI --add
 ```
 **Interactive Example:**
 ```
@@ -103,7 +103,7 @@ Content added successfully!
 
 ```bash
 # Find content to manage by searching
-./InspireCLI --search="Churchill"
+./InspireCLI/InspireCLI --search="Churchill"
 ```
 **Output Example:**
 ```
@@ -116,7 +116,7 @@ Found 2 results:
 
 ```bash
 # Remove content you no longer want (using ID from search)
-./InspireCLI --delete=78
+./InspireCLI/InspireCLI --delete=78
 ```
 **Output Example:**
 ```
@@ -128,7 +128,7 @@ Deleting content with ID: 78
 
 | Command | Description | Example |
 |---------|-------------|---------|
-| `./InspireCLI` | Random content from all categories | Shows quote, joke, or fact randomly |
+| `./InspireCLI/InspireCLI` | Random content from all categories | Shows quote, joke, or fact randomly |
 | `--category=quote` | Show inspirational quote | Motivational quotes from famous people |
 | `--category=joke` | Show clean, family-friendly joke | Puns and wordplay suitable for all ages |
 | `--category=fact` | Show fascinating fact/trivia | Science, nature, and history facts |
@@ -173,29 +173,65 @@ Deleting content with ID: 78
 
 ## 🔧 Installation & Setup
 
-### Download & Install
-1. **Download** the appropriate binary for your system:
-   - macOS: `InspireCLI` 
-   - Windows: `InspireCLI.exe`
-   - Linux: `InspireCLI`
+### Prerequisites
+- **Xojo 2025.021** (or newer) for compilation
+- **Git** for cloning the repository
 
-2. **Make executable** (macOS/Linux):
+### Build from Source
+1. **Clone the repository**:
    ```bash
-   chmod +x InspireCLI
+   git clone <repository-url>
+   cd InspireCLI
    ```
 
-3. **Test installation**:
+2. **Open in Xojo**:
+   - Launch Xojo IDE
+   - Open `InspireCLI.xojo_project`
+
+3. **Build the application**:
+   - Select your target platform (macOS, Windows, or Linux)
+   - Click **Build** or **Run** to compile
+   - The executable will be created in the `InspireCLI` folder
+
+4. **Test the build**:
    ```bash
-   ./InspireCLI --help
+   ./InspireCLI/InspireCLI --help
    ```
 
-### Optional: Add to PATH
-To use `InspireCLI` globally from any directory:
+### Important Notes
+- **Database Location**: The SQLite database (`content.db`) is automatically located in:
+  1. **Primary**: Parent directory of the executable (development setup)
+  2. **Fallback**: Same directory as the executable (deployment setup)
+- **Content Database**: The repository includes a pre-populated database with 75+ inspirational quotes, jokes, and facts
+- **Cross-Platform**: The same source code builds for macOS, Windows, and Linux platforms
+- **Flexible Deployment**: Works both during development and after copying executable elsewhere
 
+### Deployment Options
+
+#### Option 1: Use in Development Directory
+```bash
+# Works immediately after building
+./InspireCLI/InspireCLI --help
+```
+
+#### Option 2: Portable Deployment
+```bash
+# Create a deployment folder
+mkdir ~/InspireCLI-portable
+cp InspireCLI/InspireCLI ~/InspireCLI-portable/
+cp content.db ~/InspireCLI-portable/
+
+# Use from deployment folder  
+cd ~/InspireCLI-portable
+./InspireCLI --help
+```
+
+#### Option 3: Add to PATH (Global Access)
 **macOS/Linux:**
 ```bash
-# Move to a directory in your PATH
-sudo mv InspireCLI /usr/local/bin/
+# Copy both executable and database
+sudo cp InspireCLI/InspireCLI /usr/local/bin/
+sudo cp content.db /usr/local/bin/
 
 # Now use from anywhere
 InspireCLI --category=quote
@@ -203,7 +239,7 @@ InspireCLI --category=quote
 
 **Windows:**
 1. Create a folder like `C:\Tools`
-2. Copy `InspireCLI.exe` there
+2. Copy `InspireCLI\InspireCLI.exe` and `content.db` there
 3. Add `C:\Tools` to your system PATH
 4. Use `InspireCLI` from any Command Prompt
 

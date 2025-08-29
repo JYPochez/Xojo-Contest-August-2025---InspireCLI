@@ -34,8 +34,18 @@ Protected Class ContentManager
 	#tag Method, Flags = &h1
 		Private Function GetDatabaseFile() As FolderItem
 		  Var appFolder As FolderItem = App.ExecutableFile.Parent
+		  
+		  // First try parent folder (for Xojo development environment)
 		  Var parentFolder As FolderItem = appFolder.Parent
-		  Return parentFolder.Child(kContentDatabaseName)
+		  Var databaseFile As FolderItem = parentFolder.Child(kContentDatabaseName)
+		  
+		  If databaseFile <> Nil And databaseFile.Exists Then
+		    Return databaseFile
+		  End If
+		  
+		  // Fallback: try next to the executable (for deployment)
+		  databaseFile = appFolder.Child(kContentDatabaseName)
+		  Return databaseFile
 		End Function
 	#tag EndMethod
 
